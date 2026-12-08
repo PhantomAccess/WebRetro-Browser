@@ -28,3 +28,6 @@ Important: WebRetro does not host, provide or distribute copyrighted ROMs or BIO
 WebRetro is an independent project and is not affiliated with, endorsed by or associated with Nintendo, Sony, Sega, Atari or any other gaming hardware manufacturer. All trademarks and copyrights belong to their respective owners.
 
 Rediscover the classics. Play your way. Welcome to WebRetro.
+
+authored-by: CLAUDE
+Co-authored-by: ChatGPT <chatgpt@openai.com>
