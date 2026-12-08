@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebRetro</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e141b; color: #fff; font-family: system-ui, sans-serif; }
+  main { padding: 16px 3vw; }
+  button, label { font: inherit; color: inherit; border: 0; border-radius: 8px; padding: 8px 16px; background: #ffffff18; cursor: pointer; }
+  header { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  input { display: none; }
+  #consoles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  #consoles button { height: 150px; font-size: 1.6rem; font-weight: 700; background: linear-gradient(160deg, #34597f, #1a2636); }
+  #consoles button:hover, #consoles button.on { outline: 4px solid #fff; }
+  #drive { display: none; width: 100%; padding: 24px; font-size: 1.5rem; background: #1668b8; }
+  #screen { display: none; height: 100%; }
+
+  /* console home screen */
+  html, body { background: #040a1a; }
+  main { min-height: 100%; box-sizing: border-box; padding: 20px 4vw; background: radial-gradient(circle at 70% 15%, #2459a8, #040a1a 70%); }
+  header { align-items: center; }
+  header strong { margin-right: auto; font-size: 1.4rem; font-weight: 400; }
+  #consoles { display: flex; align-items: center; gap: 18px; overflow-x: auto; padding: 36px 20px; }
+  #consoles button { flex: 0 0 180px; height: 180px; border-radius: 22px; font-size: 1.3rem; transition: flex-basis .2s, height .2s; }
+  #consoles button:hover, #consoles button.on { flex-basis: 240px; height: 240px; outline: 3px solid #fff; box-shadow: 0 0 30px #7fb2ff; }
+  h1 { font-size: 3rem; font-weight: 300; margin: 8px 0 4px; }
+  #consoles button { background-size: cover; background-position: center; text-shadow: 0 2px 6px #000; }
+  #add { display: block; margin-top: 12px; padding: 16px 48px; font-size: 1.2rem; font-weight: 700; color: #040a1a; background: #fff; border-radius: 40px; white-space: nowrap; }
+
+  /* drifting blue orb */
+  #menu { position: relative; z-index: 0; overflow: hidden; }
+  #menu::before { content: ""; position: fixed; z-index: -1; pointer-events: none; width: 55vmax; height: 55vmax; left: -10vmax; top: -10vmax; border-radius: 50%; background: radial-gradient(circle, #3fa9ffaa, #1e5bd655 40%, transparent 70%); animation: drift 18s ease-in-out infinite alternate; }
+  @keyframes drift { 33% { transform: translate(50vw, 20vh) scale(1.2); } 66% { transform: translate(20vw, 55vh) scale(.8); } 100% { transform: translate(65vw, 35vh) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { #menu::before { animation: none; } }
+  #menu::after, body > .orb { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #5cc8ff88, #2b4fd644 40%, transparent 70%); animation: drift 23s ease-in-out infinite alternate-reverse; }
+  #menu::after { width: 40vmax; height: 40vmax; left: 0; top: 30vh; }
+  #menu .orb { position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #7ae0ff99, #3a6ff044 40%, transparent 70%); animation: drift 15s ease-in-out infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { #menu::after, #menu .orb { animation: none; } }
+
+  /* dashboard layout */
+  main { min-height: 100vh; padding: 20px 5vw; }
+  header strong { font-size: 1.5rem; font-weight: 700; }
+  header button { background: none; font-size: 1.4rem; }
+  #consoles { align-items: flex-start; gap: 10px; padding: 14px 6px; height: 140px; }
+  #consoles button { flex: 0 0 80px; height: 80px; padding: 4px; border-radius: 14px; font-size: .75rem; }
+  #consoles button:hover, #consoles button.on { flex-basis: 128px; height: 128px; font-size: 1rem; outline: 3px solid #ffffff99; box-shadow: none; }
+  h1 { font-size: clamp(2.2rem, 7vw, 4.5rem); margin: 9vh 0 0; font-weight: 300; }
+  #add { display: inline-block; padding: 14px 60px; background: #ffffff26; color: #fff; }
+  #add:hover, #add:focus { background: #fff; color: #040a1a; }
+  #more { border-radius: 50%; width: 52px; height: 52px; margin-left: 10px; vertical-align: top; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 8vh; }
+  .cards div { background: #0b1020cc; border-radius: 16px; padding: 18px; }
+  #settings { position: fixed; top: 0; right: 0; bottom: 0; width: min(320px, 85vw); padding: 24px; background: #0b1020f5; overflow: auto; z-index: 5; }
+  #settings[hidden] { display: none; }
+  #settings label, #settings button { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; text-align: left; }
+  #settings input[type=checkbox] { display: inline; float: right; }
+
+  /* hidden scrollbar, aligned buttons, animations */
+  #consoles { scrollbar-width: none; scroll-behavior: smooth; }
+  #consoles::-webkit-scrollbar { display: none; }
+  #add, #more { height: 52px; box-sizing: border-box; vertical-align: middle; }
+  #more { padding: 0; margin: 0 0 0 10px; line-height: 52px; }
+  button, label { transition: background .25s, color .25s, transform .15s; }
+  button:active { transform: scale(.96); }
+  #consoles button { transition: flex-basis .35s ease, height .35s ease, outline-color .35s, font-size .35s; }
+  #title.fade { animation: rise .35s ease; }
+  .cards { animation: rise .6s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  #settings, #settings[hidden] { display: block; transform: translateX(0); visibility: visible; transition: transform .35s ease, visibility .35s; }
+  #settings[hidden] { transform: translateX(100%); visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } #title.fade, .cards { animation: none; } }
+  button:focus, #settings label:focus { outline: 3px solid #fff; }
+
+  /* row reaches the screen edges so tiles are not clipped */
+  #consoles { position: relative; margin: 0 -5vw; padding-left: 5vw; padding-right: 5vw; }
+  #consoles::after { content: ""; flex: 0 0 40vw; }
+  #consoles button { overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+  #splash { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .6s; }
+  #splash svg { width: 140px; animation: rise 1s ease; }
+  #splash h2 { font-size: 3rem; margin: 18px 0 8px; }
+  .bar { width: 220px; height: 4px; background: #333; }
+  .bar i { display: block; height: 100%; background: #4db8ff; animation: fill 5s linear forwards; }
+  @keyframes fill { from { width: 0; } to { width: 100%; } }
+
+  /* controller pairing screen */
+  #pairing { position: fixed; inset: 0; z-index: 19; background: #040a1a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: opacity .5s; }
+  #pairing svg { width: 260px; overflow: visible; }
+  .ring { fill: none; stroke: #4db8ff; stroke-width: 2; transform-origin: 100px 65px; animation: ping 2s ease-out infinite; }
+  .ring + .ring { animation-delay: 1s; }
+  .pad { animation: float 2.4s ease-in-out infinite alternate; }
+  @keyframes ping { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  @keyframes float { to { transform: translateY(-8px); } }
+  #pairing.done .ring { stroke: #5bd16a; animation-duration: .8s; }
+</style>
+<style id="orbStyle">#menu::before, #menu::after, .orb { display: none !important; }</style>
+</head>
+<body>
+<div id="pairing">
+  <svg viewBox="0 0 200 130" aria-hidden="true">
+    <circle class="ring" cx="100" cy="65" r="75"/><circle class="ring" cx="100" cy="65" r="75"/>
+    <g class="pad">
+      <rect x="35" y="38" width="130" height="58" rx="29" fill="#dfe8ff"/>
+      <path d="M60 52h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#26355c"/>
+      <g fill="#26355c"><circle cx="136" cy="54" r="5"/><circle cx="148" cy="65" r="5"/><circle cx="136" cy="76" r="5"/><circle cx="124" cy="65" r="5"/><circle cx="90" cy="78" r="9"/><circle cx="110" cy="78" r="9"/></g>
+    </g>
+  </svg>
+  <h2 id="pairText" role="status">Press a button on your controller</h2>
+  <p>Or click to skip</p>
+</div>
+<div id="splash">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M18 8h64v72l-10 12H28L18 80z" fill="#4db8ff"/>
+    <rect x="28" y="18" width="44" height="40" rx="6" fill="#000"/>
+    <path d="M44 28l18 10-18 10z" fill="#fff"/>
+  </svg>
+  <h2>WebRetro</h2>
+  <p id="boot" role="status">Starting up…</p>
+  <div class="bar"><i></i></div>
+</div>
+<main id="menu">
+  <div class="orb" aria-hidden="true" style="width:25vmax;height:25vmax;left:5vw;top:5vh;animation-delay:-3s"></div>
+  <div class="orb" aria-hidden="true" style="width:18vmax;height:18vmax;left:20vw;top:50vh;animation-delay:-8s"></div>
+  <div class="orb" aria-hidden="true" style="width:30vmax;height:30vmax;left:-5vw;top:20vh;animation-delay:-12s"></div>
+  <div class="orb" aria-hidden="true" style="width:14vmax;height:14vmax;left:30vw;top:10vh;animation-delay:-5s"></div>
+  <header>
+    <strong>Consoles</strong>
+    <button id="gear" aria-label="Settings">⚙</button>
+    <span id="clock"></span>
+  </header>
+  <div id="consoles"></div>
+  <h1 id="title">Pick a system</h1>
+  <p>Pick a system, then put your game file</p>
+  <button id="add">Add game file</button>
+  <button id="more" aria-label="More options">•••</button>
+  <button id="drive">▶ Play Drive game</button>
+  <p id="status" role="status"></p>
+  <div class="cards">
+    <div><strong>File types</strong><p id="types">Choose a system</p></div>
+  </div>
+  <aside id="settings" hidden>
+    <h2>Settings</h2>
+    <button id="music">Music: off</button>
+    <label>UI sounds <input type="checkbox" id="optSounds" checked></label>
+    <label>Moving orbs <input type="checkbox" id="optOrbs" checked></label>
+    <button id="full">Full screen</button>
+    <label><span id="biosName">Choose BIOS file</span><input type="file" id="bios"></label>
+    <button id="close">Close</button>
+  </aside>
+  <input type="file" id="rom">
+</main>
+<div id="screen"><div id="game"></div></div>
+<script>
+  const CONSOLES = { nes: 'NES', snes: 'Super Nintendo', n64: 'Nintendo 64', gb: 'Game Boy / Color', gba: 'Game Boy Advance', nds: 'Nintendo DS', vb: 'Virtual Boy', segaMS: 'Master System', segaMD: 'Genesis', segaGG: 'Game Gear', segaCD: 'Sega CD', sega32x: 'Sega 32X', segaSaturn: 'Saturn', psx: 'PlayStation', atari2600: 'Atari 2600', atari7800: 'Atari 7800', lynx: 'Atari Lynx', jaguar: 'Atari Jaguar', arcade: 'Arcade', mame2003: 'MAME 2003', '3do': '3DO', coleco: 'ColecoVision' };
+  const $ = id => document.getElementById(id);
+  let core = 'nes';
+  const TYPES = { nes: 'nes', sfc: 'snes', smc: 'snes', z64: 'n64', n64: 'n64', v64: 'n64', gb: 'gb', gbc: 'gb', gba: 'gba', nds: 'nds', sms: 'segaMS', md: 'segaMD', gen: 'segaMD', gg: 'segaGG', a26: 'atari2600', a78: 'atari7800' };
+
+  let sfx, music, timer;
+  function tone(ctx, freq, at, length, volume) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume, t + length / 4);
+    g.gain.linearRampToValueAtTime(0, t + length);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + length);
+  }
+  function beep(freq) {
+    if (!$('optSounds').checked) return;
+    sfx = sfx || new AudioContext();
+    sfx.resume();
+    tone(sfx, freq, 0, 0.09, 0.15);
+  }
+  function stopMusic() {
+    clearInterval(timer);
+    if (music) music.close();
+    music = null;
+    $('music').textContent = 'Music: off';
+  }
+  $('music').onclick = () => {
+    if (music) return stopMusic();
+    music = new AudioContext();
+    const play = () => [220, 277, 330].forEach(f => tone(music, f, 0, 6, 0.04));
+    play();
+    timer = setInterval(play, 5000);
+    $('music').textContent = 'Music: on';
+  };
+
+  // Tapping a system opens the file picker, and choosing a file starts it
+  Object.entries(CONSOLES).forEach(([code, name]) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onfocus = () => {
+      beep(620);
+      core = code;
+      $('title').textContent = name;
+      $('title').classList.remove('fade');
+      void $('title').offsetWidth;
+      $('title').classList.add('fade');
+      const list = Object.keys(TYPES).filter(t => TYPES[t] === code).map(t => '.' + t);
+      $('types').textContent = list.join(', ') || 'Depends on the game, often .zip';
+      [...$('consoles').children].forEach(t => t.classList.toggle('on', t === b));
+      $('consoles').scrollTo({ left: b.offsetLeft - $('consoles').clientWidth * 0.3, behavior: 'smooth' });
+    };
+    b.onclick = () => b.focus();
+    $('consoles').appendChild(b);
+  });
+  $('add').onclick = () => $('rom').click();
+  $('rom').onchange = () => {
+    const file = $('rom').files[0];
+    if (file) launch(file, $('bios').files[0], TYPES[file.name.split('.').pop().toLowerCase()] || core);
+  };
+
+  const toFile = f => f && new File([Uint8Array.from(atob(f.data), c => c.charCodeAt(0))], f.name);
+
+  function launch(rom, bios, core) {
+    stopMusic();
+    $('menu').style.display = 'none';
+    $('screen').style.display = 'block';
+    window.EJS_player = '#game';
+    window.EJS_core = core;
+    window.EJS_gameUrl = rom;
+    window.EJS_gameName = rom.name.replace(/\.[^.]+$/, '');
+
+    if (bios) window.EJS_biosUrl = bios;
+    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+    const s = document.createElement('script');
+    s.src = window.EJS_pathtodata + 'loader.js';
+    s.onerror = () => {
+      $('screen').style.display = 'none';
+      $('menu').style.display = 'block';
+      $('status').textContent = 'The emulator could not load. Your network may be blocking cdn.emulatorjs.org.';
+    };
+    document.body.appendChild(s);
+  }
+
+  if (window.google && google.script) {
+    google.script.run.withSuccessHandler(c => {
+      if (!c.hasDriveRom) return;
+      $('drive').style.display = 'block';
+      $('drive').onclick = () => {
+        $('status').textContent = 'Loading game…';
+        google.script.run
+          .withSuccessHandler(r => launch(toFile(r.rom), toFile(r.bios), c.core))
+          .withFailureHandler(e => $('status').textContent = 'Could not read the Drive file: ' + e.message)
+          .getDriveRom();
+      };
+    }).getConfig();
+  }
+
+  const tick = () => $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  tick();
+  setInterval(tick, 10000);
+
+  const showOrbs = on => document.getElementById('orbStyle').disabled = on;
+  function save() {
+    try { localStorage.setItem('opts', JSON.stringify([$('optSounds').checked, $('optOrbs').checked])); } catch (e) {}
+  }
+  $('optSounds').onchange = save;
+  $('optOrbs').onchange = () => { showOrbs($('optOrbs').checked); save(); };
+  try {
+    const [s, o] = JSON.parse(localStorage.getItem('opts'));
+    $('optSounds').checked = s;
+    $('optOrbs').checked = o;
+  } catch (e) {}
+  showOrbs($('optOrbs').checked);
+  $('gear').onclick = $('more').onclick = () => $('settings').hidden = false;
+  $('close').onclick = () => $('settings').hidden = true;
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#settings, #gear, #more')) $('settings').hidden = true;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') $('settings').hidden = true;
+  });
+  $('bios').onchange = () => $('biosName').textContent = $('bios').files[0]?.name || 'Choose BIOS file';
+  $('full').onclick = () => {
+    const p = document.documentElement.requestFullscreen?.();
+    if (p) p.catch(() => $('status').textContent = 'Full screen is blocked here. Open the /exec link directly.');
+  };
+
+  // Higher sound for clicks, softer pitch for moving over buttons
+  document.addEventListener('click', e => {
+    if (e.target.closest('button, #settings label')) beep(880);
+  }, true);
+  document.querySelectorAll('button, #settings label').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      if (navigator.userActivation?.hasBeenActive !== false) beep(440);
+    });
+    if (!el.closest('#consoles')) el.addEventListener('focus', () => beep(620));
+  });
+  document.addEventListener('change', () => beep(990));
+
+  // Arrow keys or controller move to the nearest button in that direction
+  function targets() {
+    if ($('splash') || $('pairing')) return [];
+    const open = !$('settings').hidden;
+    return [...document.querySelectorAll(open ? '#settings button, #settings label' : '#menu button')]
+      .filter(el => el.getClientRects().length);
+  }
+  function move(key) {
+    if ($('menu').style.display === 'none') return;
+    const all = targets();
+    const now = document.activeElement;
+    if (!all.includes(now)) return all[0]?.focus();
+    const mid = el => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const [x, y] = mid(now);
+    const flat = key === 'ArrowLeft' || key === 'ArrowRight';
+    const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+    let best, score = Infinity;
+    all.forEach(el => {
+      if (el === now) return;
+      const [px, py] = mid(el);
+      const ahead = (flat ? px - x : py - y) * sign;
+      const side = Math.abs(flat ? py - y : px - x);
+      if (ahead < 5 || (flat && side > 80)) return;
+      if (ahead + side / 3 < score) { score = ahead + side / 3; best = el; }
+    });
+    best?.focus();
+  }
+  document.querySelectorAll('#settings label').forEach(l => l.tabIndex = 0);
+  document.addEventListener('keydown', e => {
+    if (e.key.startsWith('Arrow')) { e.preventDefault(); move(e.key); }
+    if (e.key === 'Enter' && e.target.matches('label')) e.target.click();
+  });
+
+  let held = '', since = 0, nextAt = 0;
+  (function poll() {
+    if ($('menu').style.display === 'none') return;
+    let pad;
+    try { pad = [...navigator.getGamepads()].find(Boolean); } catch (e) { return; }
+    if (pad) {
+      const b = i => pad.buttons[i]?.pressed;
+      const key = b(14) || pad.axes[0] < -0.6 ? 'ArrowLeft' : b(15) || pad.axes[0] > 0.6 ? 'ArrowRight'
+        : b(12) || pad.axes[1] < -0.6 ? 'ArrowUp' : b(13) || pad.axes[1] > 0.6 ? 'ArrowDown'
+        : b(0) ? 'A' : b(1) ? 'B' : '';
+      // Holding a direction repeats it, then speeds up
+      const now = performance.now();
+      const fresh = key !== held;
+      if (fresh) since = now;
+      if (key && (fresh || (key.startsWith('Arrow') && now >= nextAt))) {
+        nextAt = now + (fresh ? 300 : now - since > 1000 ? 55 : 120);
+        if (key === 'B') $('settings').hidden = true;
+        else if (key !== 'A') move(key);
+        else if (targets().includes(document.activeElement)) {
+          const el = document.activeElement;
+          el.click();
+          if (el.id === 'add' || el.querySelector('input[type=file]')) {
+            $('status').textContent = 'If no file window opened, click this button with a mouse or tap it.';
+          }
+          if (el.id === 'gear' || el.id === 'more') $('close').focus();
+        }
+      }
+      held = key;
+    }
+    requestAnimationFrame(poll);
+  })();
+
+  let pairDone = false;
+  function endPairing(connected) {
+    if (pairDone) return;
+    pairDone = true;
+    if (connected) {
+      $('pairing').classList.add('done');
+      $('pairText').textContent = 'Controller connected';
+      beep(880);
+    }
+    setTimeout(() => {
+      $('pairing').style.opacity = 0;
+      setTimeout(() => $('pairing').remove(), 500);
+    }, connected ? 1500 : 0);
+  }
+  $('pairing').onclick = () => endPairing(false);
+  document.addEventListener('keydown', () => { if (!$('splash')) endPairing(false); });
+  (function watch() {
+    if (pairDone) return;
+    let pads = [];
+    try { pads = [...navigator.getGamepads()]; } catch (e) {}
+    if (!$('splash') && pads.some(p => p && p.buttons.some(b => b.pressed))) return endPairing(true);
+    requestAnimationFrame(watch);
+  })();
+
+  setTimeout(() => $('boot').textContent = 'Loading emulators…', 2500);
+  setTimeout(() => {
+    $('splash').style.opacity = 0;
+    setTimeout(() => $('splash').remove(), 600);
+  }, 5000);
+</script>
+</body>
+</html>
