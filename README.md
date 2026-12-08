@@ -1,5 +1,10 @@
 # PLAY RETRO CONSOLE GAMES DIRECTLY FROM YOUR BROWSER!
 
+
+This project is fully made by Claude and Chatgpt
+
+
+
 WebRetro supports a wide selection of gaming systems, including Nintendo, PlayStation, Sega, Atari and other classic platforms. Whether you want to revisit old favourites or experience retro gaming for the first time, WebRetro provides a simple and accessible way to get started.
 
 Features include:
